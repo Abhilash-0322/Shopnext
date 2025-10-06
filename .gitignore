@@ -364,6 +364,7 @@ FodyWeavers.xsd
 .DS_Store
 
 # Sensitive configuration files (you might want to create template versions)
+appsettings.json
 appsettings.Production.json
 appsettings.Staging.json
 
