@@ -71,4 +71,36 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+// Auto-seed database in development if empty
+if (app.Environment.IsDevelopment())
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var productService = scope.ServiceProvider.GetRequiredService<IProductService>();
+        var productApiService = scope.ServiceProvider.GetRequiredService<IProductApiService>();
+        var userService = scope.ServiceProvider.GetRequiredService<IUserService>();
+        var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+        
+        try
+        {
+            var products = await productService.GetAllProductsAsync();
+            if (!products.Any())
+            {
+                logger.LogInformation("No products found in database. Auto-seeding in development mode...");
+                await productApiService.SeedDatabaseAsync();
+                logger.LogInformation("Auto-seeding completed successfully.");
+            }
+            else
+            {
+                // Even if products exist, ensure admin user exists
+                await userService.EnsureAdminUserAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Auto-seeding failed, but application will continue");
+        }
+    }
+}
+
 app.Run();

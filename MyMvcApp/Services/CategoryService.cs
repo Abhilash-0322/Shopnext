@@ -12,6 +12,7 @@ namespace MyMvcApp.Services
         Task<Category> CreateCategoryAsync(Category category);
         Task UpdateCategoryAsync(string id, Category category);
         Task DeleteCategoryAsync(string id);
+        Task ClearAllCategoriesAsync();
     }
 
     public class CategoryService : ICategoryService
@@ -62,6 +63,11 @@ namespace MyMvcApp.Services
                 c => c.Id == id,
                 Builders<Category>.Update.Set(c => c.IsActive, false)
             );
+        }
+
+        public async Task ClearAllCategoriesAsync()
+        {
+            await _context.Categories.DeleteManyAsync(Builders<Category>.Filter.Empty);
         }
 
         private string GenerateSlug(string name)

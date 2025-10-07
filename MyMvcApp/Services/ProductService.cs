@@ -15,6 +15,7 @@ namespace MyMvcApp.Services
         Task UpdateProductAsync(string id, Product product);
         Task DeleteProductAsync(string id);
         Task<List<string>> GetDistinctCategoriesAsync();
+        Task ClearAllProductsAsync();
     }
 
     public class ProductService : IProductService
@@ -130,9 +131,16 @@ namespace MyMvcApp.Services
 
         public async Task<List<string>> GetDistinctCategoriesAsync()
         {
-            return await _context.Products
-                .Distinct<string>("category", Builders<Product>.Filter.Eq(p => p.IsActive, true))
+            var categories = await _context.Products
+                .Distinct(p => p.Category, Builders<Product>.Filter.Eq(p => p.IsActive, true))
                 .ToListAsync();
+            
+            return categories.Where(c => !string.IsNullOrEmpty(c)).ToList();
+        }
+
+        public async Task ClearAllProductsAsync()
+        {
+            await _context.Products.DeleteManyAsync(Builders<Product>.Filter.Empty);
         }
     }
 }

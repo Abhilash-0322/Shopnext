@@ -18,15 +18,17 @@ namespace MyMvcApp.Services
         private readonly ProductApiSettings _settings;
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
+        private readonly IUserService _userService;
         private readonly ILogger<ProductApiService> _logger;
 
         public ProductApiService(HttpClient httpClient, IOptions<ProductApiSettings> settings, 
-            IProductService productService, ICategoryService categoryService, ILogger<ProductApiService> logger)
+            IProductService productService, ICategoryService categoryService, IUserService userService, ILogger<ProductApiService> logger)
         {
             _httpClient = httpClient;
             _settings = settings.Value;
             _productService = productService;
             _categoryService = categoryService;
+            _userService = userService;
             _logger = logger;
         }
 
@@ -299,13 +301,11 @@ namespace MyMvcApp.Services
             {
                 _logger.LogInformation("Starting database seeding process...");
 
-                // Check if we already have products
-                var existingProducts = await _productService.GetAllProductsAsync();
-                if (existingProducts.Any())
-                {
-                    _logger.LogInformation($"Database already has {existingProducts.Count} products. Clearing existing data for fresh seed.");
-                    // For demo purposes, we'll clear and reseed. In production, you might want to skip or add to existing.
-                }
+                // Clear existing data to prevent duplicates
+                _logger.LogInformation("Clearing existing products and categories...");
+                await _productService.ClearAllProductsAsync();
+                await _categoryService.ClearAllCategoriesAsync();
+                _logger.LogInformation("Existing data cleared successfully.");
 
                 _logger.LogInformation("Fetching categories from API...");
                 
@@ -367,6 +367,11 @@ namespace MyMvcApp.Services
                         _logger.LogWarning(ex, $"Failed to create product: {product.Title}");
                     }
                 }
+
+                // Ensure admin user exists
+                _logger.LogInformation("Ensuring admin user exists...");
+                await _userService.EnsureAdminUserAsync();
+                _logger.LogInformation("Admin user ensured.");
 
                 _logger.LogInformation($"Database seeding completed! Created {categoriesData.Count} categories and {successCount} products. {failCount} products failed.");
             }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MyMvcApp.Services;
 using MyMvcApp.Data;
@@ -5,6 +6,7 @@ using MongoDB.Driver;
 
 namespace MyMvcApp.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class DiagnosticsController : Controller
     {
         private readonly MongoDbContext _context;

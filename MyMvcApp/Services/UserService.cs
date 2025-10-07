@@ -16,6 +16,7 @@ namespace MyMvcApp.Services
         Task UpdateLastLoginAsync(string userId);
         Task<List<User>> GetAllUsersAsync();
         Task DeleteUserAsync(string id);
+        Task EnsureAdminUserAsync();
     }
 
     public class UserService : IUserService
@@ -81,6 +82,25 @@ namespace MyMvcApp.Services
             {
                 var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password + "salt"));
                 return Convert.ToBase64String(hashedBytes);
+            }
+        }
+
+        public async Task EnsureAdminUserAsync()
+        {
+            var adminEmail = "admin@example.com";
+            var existingAdmin = await GetUserByEmailAsync(adminEmail);
+            
+            if (existingAdmin == null)
+            {
+                var adminUser = new User
+                {
+                    Email = adminEmail,
+                    FirstName = "Admin",
+                    LastName = "User",
+                    PhoneNumber = "123-456-7890",
+                    Role = UserRole.Admin
+                };
+                await CreateUserAsync(adminUser, "Admin123!");
             }
         }
 
