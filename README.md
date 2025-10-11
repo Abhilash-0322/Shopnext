@@ -110,7 +110,7 @@ A complete ecommerce web application built with ASP.NET Core MVC and MongoDB.
 
 ### Default Admin Account
 After seeding the database:
-- **Email**: admin@ecommerce.com
+- **Email**: admin@example.com
 - **Password**: Admin123!
 
 ## API Integration
