@@ -1,0 +1,59 @@
+@{
+    ViewData["Title"] = "Health Check";
+}
+
+<div class="container mt-4">
+    <h2>Application Health Check</h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Database Connection Status</h5>
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Status == "Connected")
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> <strong>Connected Successfully!</strong>
+                        </div>
+                        <p><strong>Database:</strong> @ViewBag.DatabaseName</p>
+                        <p><strong>Product Count:</strong> @ViewBag.ProductCount</p>
+                        <p><strong>Collections:</strong></p>
+                        <ul>
+                            @foreach (var collection in ViewBag.Collections)
+                            {
+                                <li>@collection</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-x-circle"></i> <strong>Connection Failed!</strong>
+                        </div>
+                        <p><strong>Error:</strong> @ViewBag.Error</p>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Application Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Environment:</strong> @System.Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT")</p>
+                    <p><strong>Server Time:</strong> @DateTime.Now</p>
+                    <p><strong>Version:</strong> ASP.NET Core 8.0</p>
+                    <p><strong>Status:</strong> Running</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="/" class="btn btn-primary">Back to Home</a>
+    </div>
+</div>

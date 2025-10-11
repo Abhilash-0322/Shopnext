@@ -5,9 +5,18 @@ using MyMvcApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configure settings
-builder.Services.Configure<MongoDbSettings>(
-    builder.Configuration.GetSection("MongoDB"));
+// Configure settings with environment variable override for production
+builder.Services.Configure<MongoDbSettings>(options =>
+{
+    var connectionString = Environment.GetEnvironmentVariable("MONGODB_CONNECTION_STRING") 
+                          ?? builder.Configuration.GetSection("MongoDB:ConnectionString").Value;
+    var databaseName = Environment.GetEnvironmentVariable("MONGODB_DATABASE_NAME") 
+                      ?? builder.Configuration.GetSection("MongoDB:DatabaseName").Value;
+    
+    options.ConnectionString = connectionString;
+    options.DatabaseName = databaseName;
+});
+
 builder.Services.Configure<ProductApiSettings>(
     builder.Configuration.GetSection("ProductApi"));
 
