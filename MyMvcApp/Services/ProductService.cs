@@ -16,6 +16,7 @@ namespace MyMvcApp.Services
         Task DeleteProductAsync(string id);
         Task<List<string>> GetDistinctCategoriesAsync();
         Task ClearAllProductsAsync();
+        Task<int> RemoveDuplicateProductsAsync();
     }
 
     public class ProductService : IProductService
@@ -141,6 +142,28 @@ namespace MyMvcApp.Services
         public async Task ClearAllProductsAsync()
         {
             await _context.Products.DeleteManyAsync(Builders<Product>.Filter.Empty);
+        }
+
+        public async Task<int> RemoveDuplicateProductsAsync()
+        {
+            var allProducts = await _context.Products.Find(Builders<Product>.Filter.Empty).ToListAsync();
+            var duplicateGroups = allProducts
+                .GroupBy(p => new { p.Title, p.Category, p.Price })
+                .Where(g => g.Count() > 1)
+                .ToList();
+
+            int removedCount = 0;
+            foreach (var group in duplicateGroups)
+            {
+                var duplicates = group.OrderBy(p => p.CreatedAt).Skip(1); // Keep the first one, remove the rest
+                foreach (var duplicate in duplicates)
+                {
+                    await _context.Products.DeleteOneAsync(p => p.Id == duplicate.Id);
+                    removedCount++;
+                }
+            }
+
+            return removedCount;
         }
     }
 }

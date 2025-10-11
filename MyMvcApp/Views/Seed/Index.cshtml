@@ -54,6 +54,9 @@
                             <button id="clear-btn" class="btn btn-warning btn-lg mb-2" onclick="clearDatabase()">
                                 <i class="bi bi-trash"></i> Clear Database
                             </button>
+                            <button id="remove-duplicates-btn" class="btn btn-info btn-lg mb-2" onclick="removeDuplicates()">
+                                <i class="bi bi-files"></i> Remove Duplicate Products
+                            </button>
                             <button id="seed-btn" class="btn btn-primary btn-lg" onclick="seedDatabase()">
                                 <i class="bi bi-database-fill-add"></i> Seed Database (Fresh Start)
                             </button>
@@ -115,6 +118,50 @@ function seedDatabase() {
         status.className = 'alert alert-danger';
         status.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Error: ' + error.message;
         seedBtn.disabled = false;
+    });
+}
+
+function removeDuplicates() {
+    const removeDuplicatesBtn = document.getElementById('remove-duplicates-btn');
+    const loading = document.getElementById('loading');
+    const status = document.getElementById('status');
+    
+    if (!confirm('Are you sure you want to remove duplicate products? This will keep only one copy of each duplicate product.')) {
+        return;
+    }
+    
+    removeDuplicatesBtn.disabled = true;
+    loading.style.display = 'block';
+    status.style.display = 'none';
+    
+    fetch('/Seed/RemoveDuplicates', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        loading.style.display = 'none';
+        status.style.display = 'block';
+        
+        if (data.success) {
+            status.className = 'alert alert-success';
+            status.innerHTML = '<i class="bi bi-check-circle"></i> ' + data.message;
+            removeDuplicatesBtn.innerHTML = '<i class="bi bi-check"></i> Duplicates Removed';
+            removeDuplicatesBtn.className = 'btn btn-success btn-lg mb-2';
+        } else {
+            status.className = 'alert alert-danger';
+            status.innerHTML = '<i class="bi bi-exclamation-triangle"></i> ' + data.message;
+            removeDuplicatesBtn.disabled = false;
+        }
+    })
+    .catch(error => {
+        loading.style.display = 'none';
+        status.style.display = 'block';
+        status.className = 'alert alert-danger';
+        status.innerHTML = '<i class="bi bi-exclamation-triangle"></i> Error: ' + error.message;
+        removeDuplicatesBtn.disabled = false;
     });
 }
 

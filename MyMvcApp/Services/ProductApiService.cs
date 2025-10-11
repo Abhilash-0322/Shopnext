@@ -301,11 +301,29 @@ namespace MyMvcApp.Services
             {
                 _logger.LogInformation("Starting database seeding process...");
 
+                // Check current database state
+                var existingProducts = await _productService.GetAllProductsAsync();
+                var existingCategories = await _categoryService.GetAllCategoriesAsync();
+                
+                _logger.LogInformation($"Current database state: {existingProducts.Count} products, {existingCategories.Count} categories");
+
                 // Clear existing data to prevent duplicates
                 _logger.LogInformation("Clearing existing products and categories...");
                 await _productService.ClearAllProductsAsync();
                 await _categoryService.ClearAllCategoriesAsync();
-                _logger.LogInformation("Existing data cleared successfully.");
+                
+                // Verify clearing was successful
+                var remainingProducts = await _productService.GetAllProductsAsync();
+                var remainingCategories = await _categoryService.GetAllCategoriesAsync();
+                
+                if (remainingProducts.Count > 0 || remainingCategories.Count > 0)
+                {
+                    _logger.LogWarning($"Database clearing incomplete: {remainingProducts.Count} products, {remainingCategories.Count} categories remain");
+                }
+                else
+                {
+                    _logger.LogInformation("Database cleared successfully - verified empty");
+                }
 
                 _logger.LogInformation("Fetching categories from API...");
                 
@@ -462,16 +480,16 @@ namespace MyMvcApp.Services
         {
             return categoryName.ToLower() switch
             {
-                "electronics" => "https://via.placeholder.com/400x300/007bff/ffffff?text=Electronics",
-                "jewelery" => "https://via.placeholder.com/400x300/ffc107/000000?text=Jewelry",
-                "jewelry" => "https://via.placeholder.com/400x300/ffc107/000000?text=Jewelry",
-                "men's clothing" => "https://via.placeholder.com/400x300/28a745/ffffff?text=Men%27s+Clothing",
-                "women's clothing" => "https://via.placeholder.com/400x300/e83e8c/ffffff?text=Women%27s+Clothing",
-                "books" => "https://via.placeholder.com/400x300/17a2b8/ffffff?text=Books",
-                "sports" => "https://via.placeholder.com/400x300/dc3545/ffffff?text=Sports",
-                "home & garden" => "https://via.placeholder.com/400x300/28a745/ffffff?text=Home+%26+Garden",
-                "beauty" => "https://via.placeholder.com/400x300/e83e8c/ffffff?text=Beauty",
-                _ => "https://via.placeholder.com/400x300/6c757d/ffffff?text=Category"
+                "electronics" => "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&h=300&fit=crop&crop=center",
+                "jewelery" => "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&h=300&fit=crop&crop=center",
+                "jewelry" => "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=400&h=300&fit=crop&crop=center",
+                "men's clothing" => "https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=400&h=300&fit=crop&crop=center",
+                "women's clothing" => "https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&h=300&fit=crop&crop=center",
+                "books" => "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400&h=300&fit=crop&crop=center",
+                "sports" => "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&h=300&fit=crop&crop=center",
+                "home & garden" => "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop&crop=center",
+                "beauty" => "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=400&h=300&fit=crop&crop=center",
+                _ => "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=400&h=300&fit=crop&crop=center"
             };
         }
     }
