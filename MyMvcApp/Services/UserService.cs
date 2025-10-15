@@ -17,6 +17,8 @@ namespace MyMvcApp.Services
         Task<List<User>> GetAllUsersAsync();
         Task DeleteUserAsync(string id);
         Task EnsureAdminUserAsync();
+        Task UpdateProfileAsync(string userId, string firstName, string lastName, string phoneNumber, Gender gender);
+        Task<bool> ChangePasswordAsync(string userId, string currentPassword, string newPassword);
     }
 
     public class UserService : IUserService
@@ -108,6 +110,32 @@ namespace MyMvcApp.Services
         {
             var hashedInput = HashPassword(password);
             return hashedInput == hashedPassword;
+        }
+
+        public async Task UpdateProfileAsync(string userId, string firstName, string lastName, string phoneNumber, Gender gender)
+        {
+            var update = Builders<User>.Update
+                .Set(u => u.FirstName, firstName)
+                .Set(u => u.LastName, lastName)
+                .Set(u => u.PhoneNumber, phoneNumber)
+                .Set(u => u.Gender, gender);
+
+            await _context.Users.UpdateOneAsync(u => u.Id == userId, update);
+        }
+
+        public async Task<bool> ChangePasswordAsync(string userId, string currentPassword, string newPassword)
+        {
+            var user = await GetUserByIdAsync(userId);
+            if (user == null || !await ValidatePasswordAsync(user, currentPassword))
+            {
+                return false;
+            }
+
+            var hashedNewPassword = HashPassword(newPassword);
+            var update = Builders<User>.Update.Set(u => u.PasswordHash, hashedNewPassword);
+            await _context.Users.UpdateOneAsync(u => u.Id == userId, update);
+            
+            return true;
         }
     }
 }

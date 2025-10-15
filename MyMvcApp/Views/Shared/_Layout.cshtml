@@ -11,10 +11,10 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <nav class="navbar navbar-expand-lg fixed-top">
             <div class="container">
                 <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-shop"></i> ECommerce Store
+                    <i class="bi bi-gem me-2"></i> Shopnext
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                     <span class="navbar-toggler-icon"></span>
@@ -33,7 +33,7 @@
                     <form class="d-flex me-3" asp-controller="Products" asp-action="Index" method="get">
                         <input class="form-control me-2" type="search" name="search" placeholder="Search products..." 
                                value="@Context.Request.Query["search"]" style="width: 250px;">
-                        <button class="btn btn-outline-light" type="submit">
+                        <button class="btn btn-outline-primary" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </form>

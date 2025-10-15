@@ -39,6 +39,9 @@ namespace MyMvcApp.Models.ViewModels
 
         [Phone]
         public string PhoneNumber { get; set; } = string.Empty;
+
+        [Required]
+        public Gender Gender { get; set; } = Gender.NotSpecified;
     }
 
     public class ProductListViewModel
@@ -63,5 +66,41 @@ namespace MyMvcApp.Models.ViewModels
         public bool UseSameAddressForBilling { get; set; } = true;
         public string PaymentMethod { get; set; } = "CreditCard";
         public string Notes { get; set; } = string.Empty;
+    }
+
+    public class ProfileViewModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required]
+        public string LastName { get; set; } = string.Empty;
+
+        [Phone]
+        public string PhoneNumber { get; set; } = string.Empty;
+
+        public Gender Gender { get; set; } = Gender.NotSpecified;
+
+        public List<Address> Addresses { get; set; } = new List<Address>();
+    }
+
+    public class ChangePasswordViewModel
+    {
+        [Required]
+        [DataType(DataType.Password)]
+        public string CurrentPassword { get; set; } = string.Empty;
+
+        [Required]
+        [StringLength(100, MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        public string NewPassword { get; set; } = string.Empty;
+
+        [DataType(DataType.Password)]
+        [Compare("NewPassword")]
+        public string ConfirmPassword { get; set; } = string.Empty;
     }
 }

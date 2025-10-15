@@ -40,6 +40,35 @@
                         </div>
                         
                         <div class="mb-3">
+                            <label class="form-label">Gender Preference</label>
+                            <p class="text-muted small">This helps us show you relevant products</p>
+                            <div class="gender-selection">
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Male" id="gender-male">
+                                    <label for="gender-male">
+                                        <i class="bi bi-person me-2"></i>
+                                        Male
+                                    </label>
+                                </div>
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Female" id="gender-female">
+                                    <label for="gender-female">
+                                        <i class="bi bi-person-dress me-2"></i>
+                                        Female
+                                    </label>
+                                </div>
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Other" id="gender-other">
+                                    <label for="gender-other">
+                                        <i class="bi bi-people me-2"></i>
+                                        Other
+                                    </label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
                             <label asp-for="Password" class="form-label"></label>
                             <input asp-for="Password" class="form-control" placeholder="Create a password">
                             <span asp-validation-for="Password" class="text-danger"></span>

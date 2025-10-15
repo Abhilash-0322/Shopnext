@@ -1,0 +1,224 @@
+@model MyMvcApp.Models.ViewModels.ProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container fade-in">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                    <li class="breadcrumb-item active">My Profile</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <!-- Profile Sidebar -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <div class="rounded-circle bg-gradient d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px; background: linear-gradient(135deg, #667eea, #764ba2);">
+                            <i class="bi bi-person-fill text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+                    <h4 class="card-title">@Model.FirstName @Model.LastName</h4>
+                    <p class="text-muted">@Model.Email</p>
+                    <div class="d-grid gap-2">
+                        <a href="#profile-form" class="btn btn-primary">
+                            <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                        </a>
+                        <a asp-action="ChangePassword" class="btn btn-outline-secondary">
+                            <i class="bi bi-key me-2"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="bi bi-info-circle me-2"></i>Account Info</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h5 class="text-primary mb-0">
+                                    @switch(Model.Gender)
+                                    {
+                                        case MyMvcApp.Models.Gender.Male:
+                                            <i class="bi bi-person me-1"></i>
+                                            <span>Male</span>
+                                            break;
+                                        case MyMvcApp.Models.Gender.Female:
+                                            <i class="bi bi-person-dress me-1"></i>
+                                            <span>Female</span>
+                                            break;
+                                        case MyMvcApp.Models.Gender.Other:
+                                            <i class="bi bi-people me-1"></i>
+                                            <span>Other</span>
+                                            break;
+                                        default:
+                                            <i class="bi bi-question-circle me-1"></i>
+                                            <span>Not Set</span>
+                                            break;
+                                    }
+                                </h5>
+                                <small class="text-muted">Gender</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h5 class="text-success mb-0">
+                                <i class="bi bi-check-circle me-1"></i>Active
+                            </h5>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <!-- Success/Error Messages -->
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Profile Edit Form -->
+            <div class="card" id="profile-form">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-gear me-2"></i>Edit Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Profile" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FirstName" class="form-label"></label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter your first name">
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LastName" class="form-label"></label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter your last name">
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control" value="@Model.Email" disabled>
+                            <small class="text-muted">Email cannot be changed. Contact support if needed.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Enter your phone number">
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Gender Preference</label>
+                            <p class="text-muted small">This helps us show you relevant products</p>
+                            <div class="gender-selection">
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Male" id="profile-gender-male">
+                                    <label for="profile-gender-male">
+                                        <i class="bi bi-person me-2"></i>
+                                        Male
+                                    </label>
+                                </div>
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Female" id="profile-gender-female">
+                                    <label for="profile-gender-female">
+                                        <i class="bi bi-person-dress me-2"></i>
+                                        Female
+                                    </label>
+                                </div>
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="Other" id="profile-gender-other">
+                                    <label for="profile-gender-other">
+                                        <i class="bi bi-people me-2"></i>
+                                        Other
+                                    </label>
+                                </div>
+                                <div class="gender-option">
+                                    <input asp-for="Gender" type="radio" value="NotSpecified" id="profile-gender-not-specified">
+                                    <label for="profile-gender-not-specified">
+                                        <i class="bi bi-question-circle me-2"></i>
+                                        Prefer not to say
+                                    </label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Back to Home
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-check-lg me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Addresses Section -->
+            @if (Model.Addresses.Any())
+            {
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-geo-alt me-2"></i>Saved Addresses</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            @foreach (var address in Model.Addresses)
+                            {
+                                <div class="col-md-6 mb-3">
+                                    <div class="border rounded p-3 @(address.IsDefault ? "border-primary" : "")">
+                                        @if (address.IsDefault)
+                                        {
+                                            <div class="badge bg-primary mb-2">Default</div>
+                                        }
+                                        <h6>@address.FullName</h6>
+                                        <p class="text-muted small mb-1">
+                                            @address.AddressLine1<br>
+                                            @if (!string.IsNullOrEmpty(address.AddressLine2))
+                                            {
+                                                @address.AddressLine2<br>
+                                            }
+                                            @address.City, @address.State @address.ZipCode<br>
+                                            @address.Country
+                                        </p>
+                                        @if (!string.IsNullOrEmpty(address.PhoneNumber))
+                                        {
+                                            <p class="text-muted small mb-0">
+                                                <i class="bi bi-telephone me-1"></i>@address.PhoneNumber
+                                            </p>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

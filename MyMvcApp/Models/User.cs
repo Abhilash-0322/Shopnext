@@ -38,12 +38,23 @@ namespace MyMvcApp.Models
 
         [BsonElement("lastLoginAt")]
         public DateTime? LastLoginAt { get; set; }
+
+        [BsonElement("gender")]
+        public Gender Gender { get; set; } = Gender.NotSpecified;
     }
 
     public enum UserRole
     {
         Customer,
         Admin
+    }
+
+    public enum Gender
+    {
+        NotSpecified,
+        Male,
+        Female,
+        Other
     }
 
     public class Address

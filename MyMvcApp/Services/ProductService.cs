@@ -17,6 +17,8 @@ namespace MyMvcApp.Services
         Task<List<string>> GetDistinctCategoriesAsync();
         Task ClearAllProductsAsync();
         Task<int> RemoveDuplicateProductsAsync();
+        Task<List<Product>> GetProductsByGenderAsync(Gender gender);
+        Task<(List<Product> Products, int TotalCount)> GetProductsPagedByGenderAsync(int page, int pageSize, Gender gender, string? category = null, string? searchTerm = null, decimal? minPrice = null, decimal? maxPrice = null, string sortBy = "name");
     }
 
     public class ProductService : IProductService
@@ -164,6 +166,107 @@ namespace MyMvcApp.Services
             }
 
             return removedCount;
+        }
+
+        public async Task<List<Product>> GetProductsByGenderAsync(Gender gender)
+        {
+            var filter = Builders<Product>.Filter.Eq(p => p.IsActive, true);
+            
+            if (gender == Gender.Female)
+            {
+                // Show women's clothing and jewelry for female users
+                var genderFilter = Builders<Product>.Filter.Or(
+                    Builders<Product>.Filter.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("women", "i")),
+                    Builders<Product>.Filter.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("jewelry", "i")),
+                    Builders<Product>.Filter.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("jewelery", "i"))
+                );
+                filter = Builders<Product>.Filter.And(filter, genderFilter);
+            }
+            else if (gender == Gender.Male)
+            {
+                // Show men's clothing and electronics for male users
+                var genderFilter = Builders<Product>.Filter.Or(
+                    Builders<Product>.Filter.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("men", "i")),
+                    Builders<Product>.Filter.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("electronics", "i"))
+                );
+                filter = Builders<Product>.Filter.And(filter, genderFilter);
+            }
+            // For Gender.Other or Gender.NotSpecified, show all products
+
+            return await _context.Products.Find(filter).ToListAsync();
+        }
+
+        public async Task<(List<Product> Products, int TotalCount)> GetProductsPagedByGenderAsync(int page, int pageSize, Gender gender, string? category = null, string? searchTerm = null, decimal? minPrice = null, decimal? maxPrice = null, string sortBy = "name")
+        {
+            var filterBuilder = Builders<Product>.Filter;
+            var filters = new List<FilterDefinition<Product>>
+            {
+                filterBuilder.Eq(p => p.IsActive, true)
+            };
+
+            // Apply gender filter
+            if (gender == Gender.Female)
+            {
+                var genderFilter = filterBuilder.Or(
+                    filterBuilder.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("women", "i")),
+                    filterBuilder.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("jewelry", "i")),
+                    filterBuilder.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("jewelery", "i"))
+                );
+                filters.Add(genderFilter);
+            }
+            else if (gender == Gender.Male)
+            {
+                var genderFilter = filterBuilder.Or(
+                    filterBuilder.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("men", "i")),
+                    filterBuilder.Regex(p => p.Category, new MongoDB.Bson.BsonRegularExpression("electronics", "i"))
+                );
+                filters.Add(genderFilter);
+            }
+
+            // Apply other filters
+            if (!string.IsNullOrEmpty(category))
+            {
+                filters.Add(filterBuilder.Eq(p => p.Category, category));
+            }
+
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                filters.Add(filterBuilder.Or(
+                    filterBuilder.Regex(p => p.Title, new MongoDB.Bson.BsonRegularExpression(searchTerm, "i")),
+                    filterBuilder.Regex(p => p.Description, new MongoDB.Bson.BsonRegularExpression(searchTerm, "i"))
+                ));
+            }
+
+            if (minPrice.HasValue)
+            {
+                filters.Add(filterBuilder.Gte(p => p.Price, minPrice.Value));
+            }
+
+            if (maxPrice.HasValue)
+            {
+                filters.Add(filterBuilder.Lte(p => p.Price, maxPrice.Value));
+            }
+
+            var combinedFilter = filterBuilder.And(filters);
+
+            var sortDefinition = sortBy.ToLower() switch
+            {
+                "price_asc" => Builders<Product>.Sort.Ascending(p => p.Price),
+                "price_desc" => Builders<Product>.Sort.Descending(p => p.Price),
+                "rating" => Builders<Product>.Sort.Descending(p => p.Rating.Rate),
+                "newest" => Builders<Product>.Sort.Descending(p => p.CreatedAt),
+                _ => Builders<Product>.Sort.Ascending(p => p.Title)
+            };
+
+            var totalCount = await _context.Products.CountDocumentsAsync(combinedFilter);
+            var products = await _context.Products
+                .Find(combinedFilter)
+                .Sort(sortDefinition)
+                .Skip((page - 1) * pageSize)
+                .Limit(pageSize)
+                .ToListAsync();
+
+            return (products, (int)totalCount);
         }
     }
 }

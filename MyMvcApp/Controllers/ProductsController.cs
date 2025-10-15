@@ -9,11 +9,13 @@ namespace MyMvcApp.Controllers
     {
         private readonly IProductService _productService;
         private readonly ICategoryService _categoryService;
+        private readonly IAuthService _authService;
 
-        public ProductsController(IProductService productService, ICategoryService categoryService)
+        public ProductsController(IProductService productService, ICategoryService categoryService, IAuthService authService)
         {
             _productService = productService;
             _categoryService = categoryService;
+            _authService = authService;
         }
 
         public async Task<IActionResult> Index(string? category, string? search, int page = 1, string sortBy = "name", decimal? minPrice = null, decimal? maxPrice = null)
@@ -21,8 +23,21 @@ namespace MyMvcApp.Controllers
             const int pageSize = 12;
 
             var categories = await _categoryService.GetAllCategoriesAsync();
-            var (products, totalCount) = await _productService.GetProductsPagedAsync(
-                page, pageSize, category, search, minPrice, maxPrice, sortBy);
+            
+            // Get user's gender for filtering
+            Gender userGender = Gender.NotSpecified;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var currentUser = await _authService.GetCurrentUserAsync(HttpContext);
+                if (currentUser != null)
+                {
+                    userGender = currentUser.Gender;
+                }
+            }
+
+            var (products, totalCount) = userGender != Gender.NotSpecified && userGender != Gender.Other
+                ? await _productService.GetProductsPagedByGenderAsync(page, pageSize, userGender, category, search, minPrice, maxPrice, sortBy)
+                : await _productService.GetProductsPagedAsync(page, pageSize, category, search, minPrice, maxPrice, sortBy);
 
             var viewModel = new ProductListViewModel
             {

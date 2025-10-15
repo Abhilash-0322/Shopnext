@@ -10,7 +10,7 @@ namespace MyMvcApp.Services
     {
         Task<bool> LoginAsync(HttpContext context, string email, string password, bool rememberMe);
         Task LogoutAsync(HttpContext context);
-        Task<bool> RegisterAsync(string email, string password, string firstName, string lastName, string phoneNumber);
+        Task<bool> RegisterAsync(string email, string password, string firstName, string lastName, string phoneNumber, Gender gender = Gender.NotSpecified);
         Task<User?> GetCurrentUserAsync(HttpContext context);
         bool IsAuthenticated(HttpContext context);
         bool IsAdmin(HttpContext context);
@@ -61,7 +61,7 @@ namespace MyMvcApp.Services
             await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         }
 
-        public async Task<bool> RegisterAsync(string email, string password, string firstName, string lastName, string phoneNumber)
+        public async Task<bool> RegisterAsync(string email, string password, string firstName, string lastName, string phoneNumber, Gender gender = Gender.NotSpecified)
         {
             var existingUser = await _userService.GetUserByEmailAsync(email);
             if (existingUser != null)
@@ -75,6 +75,7 @@ namespace MyMvcApp.Services
                 FirstName = firstName,
                 LastName = lastName,
                 PhoneNumber = phoneNumber,
+                Gender = gender,
                 Role = UserRole.Customer
             };
 
